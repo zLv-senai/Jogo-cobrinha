@@ -1,5 +1,11 @@
 import pygame     #Importa a biblioteca Pygame.
 import random       #Importa a biblioteca random.Será usada para gerar posições aleatórias da comida.
+import time         #Importa a biblioteca time.Será usada para controlar o tempo de execução do jogo.
+import os           #Importa a biblioteca os.Será usada para manipular arquivos e diretórios.
+
+# localização das pastas do jogo
+game_folder = os.path.dirname(__file__)  #Obtém o diretório do arquivo atual.
+sons_folder = os.path.join(game_folder, "sons")  #Cria o caminho para
 
 # Inicialização
 pygame.init()                   #inicia o pygame
@@ -26,6 +32,37 @@ TAMANHO = 25
 fonte = pygame.font.SysFont("Arial", 25)  #Cria uma fonte Arial de tamanho 25.Será usada para exibir mensagens e pontuação.
 
 clock = pygame.time.Clock() #serve para controlar a velocidade do jogo (FPS) e medir o tempo entre quadros.
+
+def tela_menu():
+    pygame.mixer.music.load(os.path.join(sons_folder, "musica_menu.mp3"))  # carrega a música de fundo
+    pygame.mixer.music.play(-1)  # -1 = toca em loop infinito
+    pygame.mixer.music.set_volume(0.5)  # define o volume da música (0.0 a 1.0)
+    
+
+    esperando = True
+    while esperando:
+        TELA.fill(PRETO)
+
+        titulo = fonte.render("SNAKE GAME", True, VERDE)
+        instrucao = fonte.render("Pressione ENTER para começar", True, BRANCO)
+
+        # centraliza o texto na tela
+        TELA.blit(titulo, [LARGURA // 2 - titulo.get_width() // 2, ALTURA // 2 - 60])
+        TELA.blit(instrucao, [LARGURA // 2 - instrucao.get_width() // 2, ALTURA // 2])
+
+        pygame.display.update()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    esperando = False
+
+        clock.tick(15)
+
+    pygame.mixer.music.stop()  # para a música do menu antes do jogo começar
 
 def desenhar_cobra(lista_cobra): #Cria a função responsável por desenhar a cobra.
     for bloco in lista_cobra:  #Percorre todos os segmentos da cobra.
@@ -125,4 +162,5 @@ def jogo():   #Função que executa todo o jogo.
     pygame.quit()
 
 # Iniciar o jogo
+tela_menu()
 jogo()
